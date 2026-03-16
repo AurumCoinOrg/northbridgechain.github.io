@@ -1,0 +1,347 @@
+import Head from "next/head"
+import { useEffect,useState } from "react"
+
+export default function Markets(){
+
+const [pairs,setPairs]=useState<any[]>([])
+
+useEffect(()=>{
+
+async function load(){
+try{
+const r = await fetch("/api/pairs")
+const data = await r.json()
+setPairs(Array.isArray(data) ? data : [])
+}catch(e){}
+}
+
+load()
+
+},[])
+
+return(
+<>
+<Head>
+<title>Northbridge Markets</title>
+</Head>
+
+<main style={{maxWidth:1100,margin:"40px auto",padding:20}}>
+
+<h1>Northbridge Markets</h1>
+
+<div style={{opacity:0.7,marginBottom:20}}>
+Live trading markets on Northbridge Chain
+</div>
+
+<div style={{
+display:"grid",
+gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",
+gap:16,
+marginBottom:30
+}}>
+<Card title="Total Pools" value={pairs.length}/>
+<Card title="Markets" value="Live"/>
+<Card title="DEX Status" value="Active"/>
+<Card title="Approx TVL" value={`$${totalTVL(pairs)}`}/>
+</div>
+
+<h2>Available Pools</h2>
+
+<div style={{
+display:"grid",
+gridTemplateColumns:"repeat(auto-fit,minmax(320px,1fr))",
+gap:16,
+marginTop:20
+}}>
+{pairs.map((p,i)=>(
+<div key={i} style={poolCard()}>
+
+<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:16,flexWrap:"wrap"}}>
+  <div style={{display:"flex",alignItems:"center",gap:14,minWidth:0}}>
+    <div style={{display:"flex",alignItems:"center",paddingLeft:10}}>
+      <TokenLogo symbol={p.token0?.symbol} src={p.token0?.logo}/>
+      <TokenLogo symbol={p.token1?.symbol} src={p.token1?.logo} overlap/>
+    </div>
+
+    <div style={{minWidth:0}}>
+      <div style={{fontWeight:800,fontSize:20,lineHeight:1.1}}>
+        {p.token0?.symbol || "TOKEN0"} / {p.token1?.symbol || "TOKEN1"}
+      </div>
+      <div style={{opacity:0.68,fontSize:13,marginTop:6,wordBreak:"break-word"}}>
+        {shortAddr(p.pair)}
+      </div>
+    </div>
+  </div>
+
+  <a href={`/contract/${p.pair}`} style={ghostBtn()}>
+    View Contract
+  </a>
+</div>
+
+<div style={{
+marginTop:18,
+display:"grid",
+gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",
+gap:12
+}}>
+  <Metric label="Price" value={`${calcPrice(p)} ${p.token1?.symbol || ""}`} />
+  <Metric label="Inverse Price" value={`${calcInversePrice(p)} ${p.token0?.symbol || ""}`} />
+  <Metric label="TVL (approx)" value={`$${calcTVL(p)}`} />
+</div>
+
+<div style={{marginTop:18,display:"flex",gap:10,flexWrap:"wrap"}}>
+<a href="/swap" style={primaryBtn()}>Trade</a>
+<a href="/chart" style={ghostBtn()}>Chart</a>
+<a href={`/contract/${p.pair}`} style={ghostBtn()}>Contract</a>
+</div>
+
+</div>
+))}
+</div>
+
+
+
+<h2 style={{marginTop:40}}>Recent Trades</h2>
+
+<div style={{
+border:"1px solid var(--border-color)",
+borderRadius:16,
+overflow:"hidden",
+background:"var(--surface-2)",
+marginTop:16
+}}>
+
+<table style={{width:"100%",borderCollapse:"collapse"}}>
+
+<thead style={{background:"var(--surface-3)"}}>
+<tr>
+<th style={th()}>Pair</th>
+<th style={th()}>Side</th>
+<th style={th()}>Amount</th>
+<th style={th()}>Price</th>
+<th style={th()}>Tx</th>
+</tr>
+</thead>
+
+<tbody>
+{pairs.slice(0,5).map((p,i)=>(
+<tr key={i} style={{borderTop:"1px solid var(--border-color)"}}>
+
+<td style={td()}>
+{p.token0?.symbol || "TOKEN0"} / {p.token1?.symbol || "TOKEN1"}
+</td>
+
+<td style={td()}>
+Swap
+</td>
+
+<td style={td()}>
+{fmt(p.token0?.reserve)}
+</td>
+
+<td style={td()}>
+{calcPrice(p)}
+</td>
+
+<td style={td()}>
+<a href={`/contract/${p.pair}`} style={{color:"var(--text-main)"}}>
+View
+</a>
+</td>
+
+</tr>
+))}
+</tbody>
+
+</table>
+
+</div>
+
+
+</main>
+</>
+)
+
+}
+
+function Card({title,value}:{title:string,value:any}){
+return(
+<div style={card()}>
+<div style={{opacity:0.7,fontSize:13}}>{title}</div>
+<div style={{fontSize:22,fontWeight:700,marginTop:4}}>{value}</div>
+</div>
+)
+}
+
+function Metric({label,value}:{label:string,value:any}){
+return(
+<div style={metricCard()}>
+<div style={{fontSize:12,opacity:0.68,marginBottom:6}}>{label}</div>
+<div style={{fontSize:18,fontWeight:800}}>{value}</div>
+</div>
+)
+}
+
+function shortAddr(v?:string|null){
+const s = String(v || "")
+if(!s) return ""
+if(s.length <= 18) return s
+return s.slice(0,10) + "..." + s.slice(-8)
+}
+
+function getLocalTokenLogo(symbol?:string|null){
+const s = String(symbol || "").toUpperCase()
+if(s === "NBCX") return "/tokens/nbcx.svg"
+if(s === "WNBCX") return "/tokens/wnbcx.svg"
+return ""
+}
+
+function TokenLogo({symbol,src,overlap}:{symbol?:string|null,src?:string|null,overlap?:boolean}){
+const resolved = getLocalTokenLogo(symbol) || src || ""
+
+if(!resolved){
+return(
+<div style={{
+width:40,
+height:40,
+borderRadius:999,
+background:"var(--surface-3)",
+border:"1px solid var(--border-color)",
+marginLeft: overlap ? -12 : 0,
+boxShadow:"0 4px 12px rgba(0,0,0,0.10)"
+}} />
+)
+}
+
+return(
+<img
+src={resolved}
+alt={symbol || ""}
+style={{
+width:40,
+height:40,
+borderRadius:999,
+objectFit:"cover",
+border:"2px solid var(--surface-2)",
+background:"var(--surface-2)",
+marginLeft: overlap ? -12 : 0,
+boxShadow:"0 4px 12px rgba(0,0,0,0.10)"
+}}
+/>
+)
+}
+
+function fmt(v:any){
+const n = Number(v || 0)
+if(!Number.isFinite(n)) return "0"
+return n.toLocaleString(undefined,{maximumFractionDigits:6})
+}
+
+function card(){
+return{
+padding:18,
+borderRadius:16,
+border:"1px solid var(--border-color)",
+background:"var(--surface-2)"
+}
+}
+
+function poolCard(){
+return{
+padding:26,
+borderRadius:22,
+border:"1px solid var(--border-color)",
+background:"var(--surface-2)",
+boxShadow:"0 12px 34px rgba(0,0,0,0.10)"
+}
+}
+
+function metricCard(){
+return{
+padding:"14px 16px",
+borderRadius:16,
+border:"1px solid var(--border-color)",
+background:"var(--surface-3)"
+}
+}
+
+function primaryBtn(){
+return{
+display:"inline-flex",
+alignItems:"center",
+justifyContent:"center",
+padding:"10px 16px",
+borderRadius:12,
+border:"1px solid rgba(122,162,255,0.45)",
+background:"linear-gradient(90deg, rgba(86,91,255,0.9) 0%, rgba(87,166,255,0.9) 100%)",
+color:"white",
+textDecoration:"none",
+fontWeight:700,
+boxShadow:"0 10px 24px rgba(53,112,255,0.18)"
+}
+}
+
+function ghostBtn(){
+return{
+display:"inline-flex",
+alignItems:"center",
+justifyContent:"center",
+padding:"10px 16px",
+borderRadius:12,
+border:"1px solid var(--border-color)",
+background:"var(--surface-3)",
+color:"var(--text-main)",
+textDecoration:"none",
+fontWeight:700
+}
+}
+
+function calcPrice(p:any){
+const a = Number(p?.token0?.reserve || 0)
+const b = Number(p?.token1?.reserve || 0)
+if(!a || !b) return "0"
+return (b / a).toFixed(6)
+}
+
+function calcInversePrice(p:any){
+const a = Number(p?.token0?.reserve || 0)
+const b = Number(p?.token1?.reserve || 0)
+if(!a || !b) return "0"
+return (a / b).toFixed(6)
+}
+
+function calcTVL(p:any){
+const a = Number(p?.token0?.reserve || 0)
+const b = Number(p?.token1?.reserve || 0)
+const tvl = a + b
+return tvl.toLocaleString(undefined,{maximumFractionDigits:2})
+}
+
+
+function th(): React.CSSProperties {
+return{
+textAlign:"left",
+padding:"12px 14px",
+fontSize:13,
+opacity:0.75
+}
+}
+
+function td(): React.CSSProperties {
+return{
+padding:"12px 14px",
+fontSize:14
+}
+}
+
+
+function totalTVL(pairs:any[]){
+const total = pairs.reduce((sum,p)=>{
+  const a = Number(p?.token0?.reserve || 0)
+  const b = Number(p?.token1?.reserve || 0)
+  return sum + a + b
+},0)
+
+if(!Number.isFinite(total)) return "0"
+return total.toLocaleString(undefined,{maximumFractionDigits:2})
+}

@@ -19,9 +19,9 @@ export default function Tokenomics() {
         padding: "40px 20px",
         color: "rgba(255,255,255,0.92)",
         background:
-          "radial-gradient(1200px 600px at 20% 10%, rgba(255,215,0,0.18), transparent 60%)," +
-          "radial-gradient(900px 500px at 80% 20%, rgba(120,160,255,0.18), transparent 60%)," +
-          "linear-gradient(180deg, #070A12, #05060B 55%, #04040A)",
+          "" +
+          "" +
+          "var(--bg-main)",
       }}
     >
       <div style={{ maxWidth: 1000, margin: "0 auto" }}>

@@ -5,11 +5,11 @@ import { ethers } from "ethers";
 const RPC_URL =
   (typeof window !== "undefined" ? window.location.origin : "https://northbridgechain.com") + "/api/rpc";
 
-const NBCX = "0x09fbf5662DbF33B0ea3D56a3Fdc8cD1936c3c196";
+const NBCX = "0x6f6b16c998c74c661cae800ddd60430b42c01d6d";
 const WNBCX = "0xb4E91c043F1166aB33653ADbE316C7a6423Cb723";
 const FACTORY = "0x5b1211A7880C0B8a49A2495c133e4592EA6f8937";
 const ROUTER = "0x55d7E0a93faC96183B71C7e45621cD63bbD4bE7D";
-const PAIR = "0xcd55F87AF066f654BA12384DEBf6CE477ee28518";
+const PAIR = "0xDeCd05D321f405929c5e704f62260f0D45EC0bb9";
 
 const PAIR_ABI = [
   "function getReserves() view returns (uint112 reserve0,uint112 reserve1,uint32 blockTimestampLast)",
@@ -114,7 +114,7 @@ export default function AnalyticsPage() {
       <main style={{ maxWidth: 1040, margin: "40px auto", padding: 20 }}>
         <h1 style={{ marginBottom: 8 }}>Analytics</h1>
         <div style={{ opacity: 0.72, marginBottom: 20 }}>
-          Northbridge DEX analytics for the live NBCX / WNBCX pool
+          Northbridge DEX analytics for the live WNBCX / USDC pool
         </div>
 
         {err ? (
@@ -175,7 +175,7 @@ export default function AnalyticsPage() {
           </div>
         </div>
 
-        <div style={{ marginTop: 24, overflowX: "auto", borderRadius: 16, border: "1px solid rgba(255,255,255,0.10)", background: "rgba(255,255,255,0.03)" }}>
+        <div style={{ marginTop: 24, overflowX: "auto", borderRadius: 16, border: "1px solid var(--border-color)", background: "var(--surface-2)" }}>
           <table style={{ width: "100%", minWidth: 860, borderCollapse: "collapse" }}>
             <thead>
               <tr>
@@ -185,27 +185,27 @@ export default function AnalyticsPage() {
               </tr>
             </thead>
             <tbody>
-              <tr style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+              <tr style={{ borderTop: "1px solid var(--border-color)" }}>
                 <td style={td()}>NBCX Token</td>
                 <td style={tdMono()}>{NBCX}</td>
                 <td style={td()}><a href={`/token/${NBCX}`} style={{ color: "inherit", textDecoration: "none" }}>Token</a></td>
               </tr>
-              <tr style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+              <tr style={{ borderTop: "1px solid var(--border-color)" }}>
                 <td style={td()}>WNBCX</td>
                 <td style={tdMono()}>{WNBCX}</td>
                 <td style={td()}><a href={`/contract/${WNBCX}`} style={{ color: "inherit", textDecoration: "none" }}>Contract</a></td>
               </tr>
-              <tr style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+              <tr style={{ borderTop: "1px solid var(--border-color)" }}>
                 <td style={td()}>Factory</td>
                 <td style={tdMono()}>{FACTORY}</td>
                 <td style={td()}><a href={`/contract/${FACTORY}`} style={{ color: "inherit", textDecoration: "none" }}>Contract</a></td>
               </tr>
-              <tr style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+              <tr style={{ borderTop: "1px solid var(--border-color)" }}>
                 <td style={td()}>Router</td>
                 <td style={tdMono()}>{ROUTER}</td>
                 <td style={td()}><a href={`/contract/${ROUTER}`} style={{ color: "inherit", textDecoration: "none" }}>Contract</a></td>
               </tr>
-              <tr style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+              <tr style={{ borderTop: "1px solid var(--border-color)" }}>
                 <td style={td()}>Pair</td>
                 <td style={tdMono()}>{PAIR}</td>
                 <td style={td()}><a href={`/contract/${PAIR}`} style={{ color: "inherit", textDecoration: "none" }}>Contract</a></td>
@@ -231,8 +231,8 @@ export default function AnalyticsPage() {
 function card(): React.CSSProperties {
   return {
     borderRadius: 18,
-    border: "1px solid rgba(255,255,255,0.10)",
-    background: "rgba(255,255,255,0.03)",
+    border: "1px solid var(--border-color)",
+    background: "var(--surface-2)",
     padding: 16
   };
 }
@@ -260,8 +260,8 @@ function pill(): React.CSSProperties {
     display: "inline-block",
     padding: "10px 14px",
     borderRadius: 14,
-    border: "1px solid rgba(255,255,255,0.12)",
-    background: "rgba(255,255,255,0.05)",
+    border: "1px solid var(--border-color)",
+    background: "var(--surface-3)",
     color: "white",
     textDecoration: "none",
     fontWeight: 700

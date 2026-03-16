@@ -1,6 +1,7 @@
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { useEffect, useMemo, useState } from "react";
+import tokens from "../../data/tokens.json";
 import CopyButton from "../../components/CopyButton";
 import { PUBLIC_RPC } from "../../lib/publicRpc";
 
@@ -86,11 +87,11 @@ function topicToAddress(topic?: string | null) {
   return "0x" + topic.slice(-40);
 }
 
-const NBCX = "0x09fbf5662DbF33B0ea3D56a3Fdc8cD1936c3c196";
+const NBCX = "0x6f6b16c998c74c661cae800ddd60430b42c01d6d";
 const WNBCX = "0xb4E91c043F1166aB33653ADbE316C7a6423Cb723";
 const FACTORY = "0x5b1211A7880C0B8a49A2495c133e4592EA6f8937";
 const ROUTER = "0x55d7E0a93faC96183B71C7e45621cD63bbD4bE7D";
-const PAIR = "0xcd55F87AF066f654BA12384DEBf6CE477ee28518";
+const PAIR = "0xDeCd05D321f405929c5e704f62260f0D45EC0bb9";
 
 export default function TokenPage() {
   const router = useRouter();
@@ -108,6 +109,22 @@ export default function TokenPage() {
 
   const tokenAddress = useMemo(() => String(address || ""), [address]);
   const tokenAddressLower = useMemo(() => tokenAddress.toLowerCase(), [tokenAddress]);
+
+  const tokenInfo = useMemo(() => {
+    const tokenMap = tokens as Record<string, any>;
+    return (
+      tokenMap[tokenAddress] ||
+      tokenMap[tokenAddressLower] ||
+      tokenMap[tokenAddress.toUpperCase()] ||
+      null
+    );
+  }, [tokenAddress, tokenAddressLower]);
+
+  const tokenLogo = useMemo(() => {
+    const raw = String(tokenInfo?.logo || "");
+    if (!raw) return "";
+    return raw.startsWith("http") ? raw : raw;
+  }, [tokenInfo]);
 
   useEffect(() => {
     if (!router.isReady || !address) return;
@@ -160,9 +177,19 @@ export default function TokenPage() {
           .slice(-50)
           .reverse();
 
+        const tokenMap = tokens as Record<string, any>;
+        const tokenInfo =
+          tokenMap[addr] ||
+          tokenMap[addr.toLowerCase()] ||
+          tokenMap[addr.toUpperCase()] ||
+          null;
+
+        const decodedName = decodeStringResult(nameHex);
+        const decodedSymbol = decodeStringResult(symbolHex);
+
         setMeta({
-          name: decodeStringResult(nameHex),
-          symbol: decodeStringResult(symbolHex),
+          name: decodedName || String(tokenInfo?.name || ""),
+          symbol: decodedSymbol || String(tokenInfo?.symbol || ""),
           decimals: safeDecimals,
           totalSupply: formatUnitsFromBigInt(hexToBigInt(totalSupplyHex), safeDecimals),
         });
@@ -222,12 +249,33 @@ export default function TokenPage() {
   return (
     <>
       <Head>
-        <title>{meta.symbol || "Token"} Token</title>
+        <title>{meta.name || meta.symbol || "Token"} | Northbridge Explorer</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
 
       <main style={pageStyle}>
-        <h1>{meta.name || meta.symbol || "Token"}</h1>
+        <div style={{ display:"flex", alignItems:"center", gap:14, flexWrap:"wrap" }}>
+          {tokenLogo ? (
+            <img
+              src={tokenLogo}
+              alt={meta.symbol || meta.name || "Token"}
+              style={{
+                width:56,
+                height:56,
+                borderRadius:999,
+                objectFit:"cover",
+                border:"1px solid rgba(255,255,255,0.12)",
+                background:"rgba(255,255,255,0.04)"
+              }}
+            />
+          ) : null}
+          <div>
+            <h1 style={{ margin:0 }}>{meta.name || meta.symbol || "Token"}</h1>
+            <div style={{ opacity:0.72, marginTop:6 }}>
+              {meta.symbol || tokenInfo?.symbol || "-"}
+            </div>
+          </div>
+        </div>
 
         <div style={{ marginTop: 16, display: "flex", gap: 14, flexWrap: "wrap" }}>
       <div style={{...cardStyle, marginTop:20}}>

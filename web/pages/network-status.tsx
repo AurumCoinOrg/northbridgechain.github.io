@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { PUBLIC_RPC } from "../lib/publicRpc";
 
 const RPC_URL = PUBLIC_RPC;
-const NBCX = "0x09fbf5662DbF33B0ea3D56a3Fdc8cD1936c3c196";
+const NBCX = "0x6f6b16c998c74c661cae800ddd60430b42c01d6d";
 const STAKING = "0x688192F914b058bF7a5533e5Fb1da8f9e45ACBa2";
 
 const ERC20_DECIMALS = "0x313ce567";

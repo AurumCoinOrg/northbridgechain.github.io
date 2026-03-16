@@ -1,0 +1,346 @@
+import Head from "next/head"
+import { useEffect,useState } from "react"
+
+export default function Trades(){
+
+const [trades,setTrades]=useState<any[]>([])
+const [liveStatus,setLiveStatus]=useState("Refreshing")
+const [lastUpdated,setLastUpdated]=useState(0)
+const [query,setQuery]=useState("")
+const [isMobile,setIsMobile]=useState(false)
+
+async function load(){
+try{
+setLiveStatus("Refreshing")
+
+const r = await fetch("/api/trades")
+const data = await r.json()
+const next = Array.isArray(data) ? data : []
+
+setTrades(next)
+setLastUpdated(Date.now())
+setLiveStatus("Live")
+}catch(e){
+setLiveStatus("Error")
+}
+}
+
+useEffect(()=>{
+function onResize(){
+setIsMobile(window.innerWidth <= 700)
+}
+onResize()
+window.addEventListener("resize",onResize)
+return ()=>window.removeEventListener("resize",onResize)
+},[])
+
+useEffect(()=>{
+
+load()
+
+const timer = setInterval(load,5000)
+
+function onVisible(){
+if(document.visibilityState === "visible"){
+load()
+}
+}
+
+document.addEventListener("visibilitychange",onVisible)
+
+return ()=>{
+clearInterval(timer)
+document.removeEventListener("visibilitychange",onVisible)
+}
+
+},[])
+
+const filtered = trades.filter((t:any)=>{
+const q = query.trim().toLowerCase()
+if(!q) return true
+
+const pair = String(t?.pairName || "").toLowerCase()
+const side = String(t?.side || "").toLowerCase()
+const tx = String(t?.tx || "").toLowerCase()
+
+return pair.includes(q) || side.includes(q) || tx.includes(q)
+})
+
+return(
+<>
+<Head>
+<title>Recent Trades</title>
+</Head>
+
+<main style={{maxWidth:980,margin:isMobile ? "20px auto" : "40px auto",padding:isMobile ? 14 : 20}}>
+
+<div style={{display:"flex",alignItems:isMobile ? "flex-start" : "center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
+<h1 style={{margin:0,fontSize:isMobile ? 28 : 40,lineHeight:1.05}}>Recent Trades</h1>
+
+<div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+  <span style={statusBadge(liveStatus === "Live" ? "live" : liveStatus === "Refreshing" ? "refreshing" : "error")}>
+    {liveStatus}
+  </span>
+  <span style={{fontSize:12,opacity:0.72}}>
+    {lastUpdated ? `Updated ${relativeMs(lastUpdated)}` : "Waiting for data"}
+  </span>
+</div>
+</div>
+
+<div style={{opacity:0.7,marginTop:10,marginBottom:20}}>
+Live swaps across Northbridge DEX pools
+</div>
+
+<div style={{
+display:"grid",
+gridTemplateColumns:isMobile ? "1fr 1fr" : "repeat(4,minmax(0,1fr))",
+gap:12,
+marginBottom:18
+}}>
+  <div style={statCard()}>
+    <div style={statLabel()}>Trades Loaded</div>
+    <div style={statValue()}>{trades.length}</div>
+  </div>
+
+  <div style={statCard()}>
+    <div style={statLabel()}>Visible Trades</div>
+    <div style={statValue()}>{filtered.length}</div>
+  </div>
+
+  <div style={statCard()}>
+    <div style={statLabel()}>Latest Pair</div>
+    <div style={statValueSmall()}>{trades[0]?.pairName || "—"}</div>
+  </div>
+
+  <div style={statCard()}>
+    <div style={statLabel()}>Latest Side</div>
+    <div style={statValueSmall()}>
+      {trades[0]?.side ? (
+        <span style={tradeBadge(String(trades[0]?.side || "").toLowerCase() === "buy")}>
+          {trades[0]?.side}
+        </span>
+      ) : "—"}
+    </div>
+  </div>
+</div>
+
+<div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap",marginBottom:14}}>
+  <input
+    value={query}
+    onChange={(e)=>setQuery(e.target.value)}
+    placeholder="Search pair, side, or tx hash"
+    style={{
+      minWidth:isMobile ? "100%" : 280,
+      width:isMobile ? "100%" : "auto",
+      padding:"10px 12px",
+      borderRadius:12,
+      border:"1px solid var(--border-color)",
+      background:"var(--surface-2)",
+      color:"var(--text-main)",
+      outline:"none"
+    }}
+  />
+  <div style={{fontSize:13,opacity:0.72}}>
+    Showing {filtered.length} of {trades.length}
+  </div>
+</div>
+
+<div style={panel()}>
+
+<div style={{
+display:"grid",
+gridTemplateColumns:isMobile ? "1.1fr 1fr 1fr auto" : "1.2fr 1fr 1fr 1fr auto",
+gap:12,
+padding:"0 0 12px",
+borderBottom:"1px solid var(--border-color)",
+fontSize:12,
+fontWeight:800,
+opacity:0.72
+}}>
+  <div>Pair</div>
+  <div>Side</div>
+  <div>Price</div>
+  {!isMobile ? <div>Size</div> : null}
+  <div>Tx</div>
+</div>
+
+{filtered.length ? filtered.map((t,i)=>(
+<div key={String(t.tx || i) + ":" + i} style={row(isMobile)}>
+
+  <div style={{minWidth:0}}>
+    <div style={{fontWeight:700,wordBreak:"break-word"}}>
+      {t.pairName || "Pair"}
+    </div>
+    {isMobile ? (
+      <div style={{fontSize:12,opacity:0.68,marginTop:4}}>
+        {Number(t.size || 0).toLocaleString(undefined,{maximumFractionDigits:6})}
+      </div>
+    ) : null}
+  </div>
+
+  <div>
+    <span style={tradeBadge(String(t.side || "").toLowerCase() === "buy")}>
+      {t.side || "-"}
+    </span>
+  </div>
+
+  <div style={{fontWeight:700}}>
+    {Number(t.price || 0).toLocaleString(undefined,{maximumFractionDigits:8})}
+  </div>
+
+  {!isMobile ? (
+    <div>
+      {Number(t.size || t.amount || 0).toLocaleString(undefined,{maximumFractionDigits:6})}
+    </div>
+  ) : null}
+
+  <a
+    href={`/tx/${t.tx}`}
+    style={{textDecoration:"none",color:"#7aa2ff",fontWeight:700}}
+  >
+    {shortTx(t.tx)}
+  </a>
+
+</div>
+)) : (
+<div style={{padding:"18px 0",opacity:0.72}}>
+No trades found.
+</div>
+)}
+
+</div>
+
+</main>
+</>
+)
+
+}
+
+function shortTx(v:any){
+const s = String(v || "")
+if(!s) return "tx"
+if(s.length <= 12) return s
+return s.slice(0,6) + "..." + s.slice(-4)
+}
+
+function relativeMs(ts:number){
+const diff = Math.max(0, Date.now() - Number(ts || 0))
+const sec = Math.floor(diff / 1000)
+if(sec < 60) return `${sec}s ago`
+const min = Math.floor(sec / 60)
+if(min < 60) return `${min}m ago`
+const hr = Math.floor(min / 60)
+return `${hr}h ago`
+}
+
+function statusBadge(kind:"live"|"refreshing"|"error"): React.CSSProperties {
+if(kind === "live"){
+  return {
+    display:"inline-flex",
+    alignItems:"center",
+    justifyContent:"center",
+    padding:"6px 10px",
+    borderRadius:999,
+    fontSize:12,
+    fontWeight:800,
+    border:"1px solid rgba(34,197,94,0.30)",
+    background:"rgba(34,197,94,0.12)",
+    color:"#16a34a"
+  }
+}
+if(kind === "refreshing"){
+  return {
+    display:"inline-flex",
+    alignItems:"center",
+    justifyContent:"center",
+    padding:"6px 10px",
+    borderRadius:999,
+    fontSize:12,
+    fontWeight:800,
+    border:"1px solid rgba(245,158,11,0.30)",
+    background:"rgba(245,158,11,0.12)",
+    color:"#d97706"
+  }
+}
+return {
+  display:"inline-flex",
+  alignItems:"center",
+  justifyContent:"center",
+  padding:"6px 10px",
+  borderRadius:999,
+  fontSize:12,
+  fontWeight:800,
+  border:"1px solid rgba(239,68,68,0.30)",
+  background:"rgba(239,68,68,0.12)",
+  color:"#dc2626"
+}
+}
+
+function tradeBadge(isBuy:boolean): React.CSSProperties {
+return {
+  display:"inline-flex",
+  alignItems:"center",
+  justifyContent:"center",
+  padding:"6px 10px",
+  borderRadius:999,
+  fontSize:12,
+  fontWeight:800,
+  border:isBuy ? "1px solid rgba(34,197,94,0.30)" : "1px solid rgba(239,68,68,0.30)",
+  background:isBuy ? "rgba(34,197,94,0.12)" : "rgba(239,68,68,0.12)",
+  color:isBuy ? "#16a34a" : "#dc2626"
+}
+}
+
+function statCard(){
+return{
+  padding:16,
+  borderRadius:16,
+  border:"1px solid var(--border-color)",
+  background:"var(--surface-2)"
+}
+}
+
+function statLabel(){
+return{
+  fontSize:12,
+  opacity:0.68,
+  marginBottom:6
+}
+}
+
+function statValue(){
+return{
+  fontSize:24,
+  fontWeight:800,
+  lineHeight:1.1
+}
+}
+
+function statValueSmall(){
+return{
+  fontSize:16,
+  fontWeight:800,
+  lineHeight:1.2,
+  wordBreak:"break-word"
+}
+}
+
+function panel(){
+return{
+padding:18,
+borderRadius:16,
+border:"1px solid var(--border-color)",
+background:"var(--surface-2)"
+}
+}
+
+function row(isMobile:boolean){
+return{
+display:"grid",
+gridTemplateColumns:isMobile ? "1.1fr 1fr 1fr auto" : "1.2fr 1fr 1fr 1fr auto",
+gap:12,
+padding:"12px 0",
+borderBottom:"1px solid var(--border-color)",
+alignItems:"center"
+}
+}

@@ -6,11 +6,11 @@ const TRANSFER_TOPIC =
 "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
 const VERIFIED_TOKENS = new Set([
-  "0x09fbf5662dbf33b0ea3d56a3fdc8cd1936c3c196"
+  "0x6f6b16c998c74c661cae800ddd60430b42c01d6d"
 ]);
 
 const TOKEN_LOGOS: Record<string,string> = {
-  "0x09fbf5662dbf33b0ea3d56a3fdc8cd1936c3c196": "🟡"
+  "0x6f6b16c998c74c661cae800ddd60430b42c01d6d": "🟡"
 };
 
 async function rpc(method:string,params:any[]){

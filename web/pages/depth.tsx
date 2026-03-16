@@ -86,8 +86,8 @@ setSelected(next || null)
 style={{
 padding:"12px 14px",
 borderRadius:12,
-border:"1px solid rgba(255,255,255,0.12)",
-background:"rgba(255,255,255,0.05)",
+border:"1px solid var(--border-color)",
+background:"var(--surface-3)",
 color:"white",
 minWidth:320
 }}
@@ -177,8 +177,8 @@ function panel(){
 return{
 padding:18,
 borderRadius:16,
-border:"1px solid rgba(255,255,255,0.12)",
-background:"rgba(255,255,255,0.03)"
+border:"1px solid var(--border-color)",
+background:"var(--surface-2)"
 }
 }
 
@@ -188,7 +188,7 @@ display:"inline-block",
 padding:"8px 14px",
 borderRadius:10,
 border:"1px solid rgba(255,255,255,0.2)",
-background:"rgba(255,255,255,0.05)",
+background:"var(--surface-3)",
 color:"white",
 textDecoration:"none"
 }

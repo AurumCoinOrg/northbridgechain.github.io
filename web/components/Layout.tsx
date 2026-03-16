@@ -12,9 +12,8 @@ export default function Layout({ children }: { children: ReactNode }) {
 
 const pageStyle: React.CSSProperties = {
   minHeight: "100vh",
-  background:
-    "radial-gradient(circle at 10% 20%, rgba(47,67,164,0.35) 0%, rgba(5,11,30,0) 30%), radial-gradient(circle at 90% 30%, rgba(15,89,77,0.28) 0%, rgba(5,11,30,0) 28%), linear-gradient(180deg, #050b1e 0%, #07112a 100%)",
-  color: "white"
+  background: "var(--page-bg)",
+  color: "var(--text-main)"
 };
 
 const mainStyle: React.CSSProperties = {

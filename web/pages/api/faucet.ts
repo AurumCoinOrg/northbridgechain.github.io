@@ -66,17 +66,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(405).json({ ok: false, error: "Method not allowed" });
     }
 
-    const rpcUrl = process.env.RPC_URL;
+    const rpcUrl = "https://rpc.northbridgechain.com";
     const pk = process.env.FAUCET_PK;
-    const tokenAddr = process.env.FAUCET_NBCX;
+    const tokenAddr = "0x6f6b16c998c74c661cae800ddd60430b42c01d6d";
 
     const amountStr = (process.env.FAUCET_AMOUNT || "1000").trim();
     const cooldown = Number((process.env.FAUCET_COOLDOWN_SECONDS || "86400").toString().trim()); // 24h default
     const maxBalStr = (process.env.FAUCET_MAX_BALANCE || amountStr).trim();
-    if (!rpcUrl || !pk || !tokenAddr) {
+    if (!pk) {
       return res.status(500).json({
         ok: false,
-        error: "Faucet not configured (missing RPC_URL / FAUCET_PK / FAUCET_NBCX).",
+        error: "Faucet not configured (missing FAUCET_PK).",
       });
     }
 
@@ -153,6 +153,25 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     await upstashSet(key, String(now), cooldown).catch(() => {});
 
     // --- Send
+    const faucetWalletAddress = await wallet.getAddress();
+    const faucetNative = await provider.getBalance(faucetWalletAddress);
+    const faucetTokenBal = (await erc20.balanceOf(faucetWalletAddress)) as bigint;
+
+    try {
+      await erc20.transfer.estimateGas(address, amount);
+    } catch (ge: any) {
+      return res.status(500).json({
+        ok: false,
+        error: ge?.message || "estimateGas failed",
+        faucetWallet: faucetWalletAddress,
+        faucetNative: ethers.formatEther(faucetNative),
+        faucetTokenBalance: ethers.formatUnits(faucetTokenBal, decimals),
+        faucetToken: tokenAddr,
+        target: address,
+        amount: amountStr,
+      });
+    }
+
     const tx = await erc20.transfer(address, amount);
     const receipt = await tx.wait(1);
 

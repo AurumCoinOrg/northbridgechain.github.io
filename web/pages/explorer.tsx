@@ -4,7 +4,7 @@ import ExplorerSearch from "../components/ExplorerSearch";
 import { PUBLIC_RPC } from "../lib/publicRpc";
 
 const RPC = PUBLIC_RPC;
-const NBCX = "0x09fbf5662DbF33B0ea3D56a3Fdc8cD1936c3c196";
+const NBCX = "0x6f6b16c998c74c661cae800ddd60430b42c01d6d";
 const ERC20_TRANSFER_TOPIC =
   "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
@@ -495,8 +495,8 @@ export default function Explorer() {
             display: block;
             padding: 16px;
             border-radius: 16px;
-            border: 1px solid rgba(255,255,255,0.10);
-            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border-color);
+            background: var(--surface-2);
             text-decoration: none;
             color: inherit;
           }
@@ -537,8 +537,8 @@ export default function Explorer() {
             display: block;
             padding: 14px 16px;
             border-radius: 16px;
-            border: 1px solid rgba(255,255,255,0.10);
-            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-color);
+            background: var(--surface-2);
             text-decoration: none;
             color: inherit;
           }
@@ -634,8 +634,8 @@ export default function Explorer() {
           .liveEmpty {
             padding: 18px 16px;
             border-radius: 16px;
-            border: 1px solid rgba(255,255,255,0.10);
-            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-color);
+            background: var(--surface-2);
             opacity: 0.78;
           }
           .sections {
@@ -675,7 +675,7 @@ export default function Explorer() {
             vertical-align: top;
           }
           .gridTable tr {
-            border-top: 1px solid rgba(255,255,255,0.08);
+            border-top: 1px solid var(--border-color);
           }
           .mono {
             font-family: monospace;

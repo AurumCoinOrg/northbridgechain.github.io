@@ -4,10 +4,10 @@ import { ethers } from "ethers";
 
 const RPC = "/api/rpc";
 
-const PAIR = "0xcd55F87AF066f654BA12384DEBf6CE477ee28518";
+const PAIR = "0xDeCd05D321f405929c5e704f62260f0D45EC0bb9";
 const ROUTER = "0x55d7E0a93faC96183B71C7e45621cD63bbD4bE7D";
 
-const NBCX = "0x09fbf5662DbF33B0ea3D56a3Fdc8cD1936c3c196";
+const NBCX = "0x6f6b16c998c74c661cae800ddd60430b42c01d6d";
 const WNBCX = "0xb4E91c043F1166aB33653ADbE316C7a6423Cb723";
 
 const PAIR_ABI = [

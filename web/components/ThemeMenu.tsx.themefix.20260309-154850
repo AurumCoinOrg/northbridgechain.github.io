@@ -1,0 +1,85 @@
+import { useState } from "react"
+import { setTheme } from "../lib/theme"
+
+export default function ThemeMenu(){
+
+  const [open,setOpen] = useState(false)
+
+  return (
+    <div style={wrap}>
+
+      <button
+        onClick={()=>setOpen(!open)}
+        style={iconButton}
+      >
+        ☾
+      </button>
+
+      {open && (
+
+        <div style={menu}>
+
+          <div style={menuItem} onClick={()=>{ setTheme("light"); setOpen(false) }}>
+            🌞 Light
+          </div>
+
+          <div style={menuItem} onClick={()=>{ setTheme("dim"); setOpen(false) }}>
+            🌗 Dim
+          </div>
+
+          <div style={menuItem} onClick={()=>{ setTheme("dark"); setOpen(false) }}>
+            🌙 Dark
+          </div>
+
+          <div style={divider}/>
+
+          <div style={menuItem}>
+            ⚙ Site Settings →
+          </div>
+
+        </div>
+
+      )}
+
+    </div>
+  )
+}
+
+const wrap:React.CSSProperties={
+  position:"relative"
+}
+
+const iconButton:React.CSSProperties={
+  width:36,
+  height:36,
+  borderRadius:10,
+  border:"1px solid rgba(255,255,255,.12)",
+  background:"rgba(255,255,255,.05)",
+  color:"white",
+  cursor:"pointer"
+}
+
+const menu:React.CSSProperties={
+  position:"absolute",
+  top:46,
+  right:0,
+  width:180,
+  padding:10,
+  borderRadius:12,
+  border:"1px solid rgba(255,255,255,.12)",
+  background:"#0b1020",
+  boxShadow:"0 10px 30px rgba(0,0,0,.4)"
+}
+
+const menuItem:React.CSSProperties={
+  padding:"8px 10px",
+  borderRadius:8,
+  cursor:"pointer",
+  fontSize:14
+}
+
+const divider:React.CSSProperties={
+  height:1,
+  background:"rgba(255,255,255,.1)",
+  margin:"8px 0"
+}

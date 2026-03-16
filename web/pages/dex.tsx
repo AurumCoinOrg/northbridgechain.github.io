@@ -175,8 +175,8 @@ export default function DexPage() {
               maxWidth: 360,
               padding: "12px 14px",
               borderRadius: 12,
-              border: "1px solid rgba(255,255,255,0.12)",
-              background: "rgba(255,255,255,0.05)",
+              border: "1px solid var(--border-color)",
+              background: "var(--surface-3)",
               color: "white"
             }}
           >
@@ -256,7 +256,7 @@ export default function DexPage() {
                 </thead>
                 <tbody>
                   {events.length ? events.map((x, i) => (
-                    <tr key={x.tx + ":" + i} style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+                    <tr key={x.tx + ":" + i} style={{ borderTop: "1px solid var(--border-color)" }}>
                       <td style={td()}>{x.type}</td>
                       <td style={tdMono()}><a href={`/tx/${x.tx}`} style={{ color: "inherit", textDecoration: "none" }}>{short(x.tx)}</a></td>
                       <td style={td()}><a href={`/block/${x.block}`} style={{ color: "inherit", textDecoration: "none" }}>{x.block.toLocaleString()}</a></td>
@@ -314,8 +314,8 @@ export default function DexPage() {
 function card(): React.CSSProperties {
   return {
     borderRadius: 18,
-    border: "1px solid rgba(255,255,255,0.10)",
-    background: "rgba(255,255,255,0.03)",
+    border: "1px solid var(--border-color)",
+    background: "var(--surface-2)",
     padding: 16
   };
 }
@@ -323,8 +323,8 @@ function card(): React.CSSProperties {
 function panel(): React.CSSProperties {
   return {
     borderRadius: 18,
-    border: "1px solid rgba(255,255,255,0.10)",
-    background: "rgba(255,255,255,0.03)",
+    border: "1px solid var(--border-color)",
+    background: "var(--surface-2)",
     padding: 16,
     overflow: "hidden"
   };
@@ -358,8 +358,8 @@ function pill(): React.CSSProperties {
     display: "inline-block",
     padding: "10px 14px",
     borderRadius: 14,
-    border: "1px solid rgba(255,255,255,0.12)",
-    background: "rgba(255,255,255,0.05)",
+    border: "1px solid var(--border-color)",
+    background: "var(--surface-3)",
     color: "white",
     textDecoration: "none",
     fontWeight: 700
@@ -407,8 +407,8 @@ function codeBox(): React.CSSProperties {
     marginTop: 6,
     padding: "10px 12px",
     borderRadius: 12,
-    background: "rgba(255,255,255,0.05)",
-    border: "1px solid rgba(255,255,255,0.10)",
+    background: "var(--surface-3)",
+    border: "1px solid var(--border-color)",
     overflowWrap: "anywhere",
     wordBreak: "break-word"
   };

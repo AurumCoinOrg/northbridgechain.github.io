@@ -1,13 +1,13 @@
 import React from "react";
 
-const NBCX = "0x09fbf5662DbF33B0ea3D56a3Fdc8cD1936c3c196";
+const NBCX = "0x6f6b16c998c74c661cae800ddd60430b42c01d6d";
 const STAKING = "0x688192F914b058bF7a5533e5Fb1da8f9e45ACBa2";
 const VAULT = "0x81A41Be104490887533D24758905cF9023c27BB8";
 
 function cardStyle(): React.CSSProperties {
   return {
-    border: "1px solid rgba(255,255,255,0.10)",
-    background: "rgba(255,255,255,0.06)",
+    border: "1px solid var(--border-color)",
+    background: "var(--surface-2)",
     borderRadius: 14,
     padding: 16,
     boxShadow: "0 10px 30px rgba(0,0,0,0.25)",
@@ -22,9 +22,9 @@ function pillStyle(): React.CSSProperties {
     alignItems: "center",
     padding: "10px 12px",
     borderRadius: 999,
-    border: "1px solid rgba(255,255,255,0.12)",
+    border: "1px solid var(--border-color)",
     background: "rgba(0,0,0,0.18)",
-    color: "rgba(255,255,255,0.92)",
+    color: "var(--text-main)",
     textDecoration: "none",
   };
 }
@@ -58,11 +58,8 @@ export default function Transparency() {
     <div
       style={{
         minHeight: "100vh",
-        color: "rgba(255,255,255,0.92)",
-        background:
-          "radial-gradient(1200px 600px at 20% 10%, rgba(255,215,0,0.18), transparent 60%)," +
-          "radial-gradient(900px 500px at 80% 20%, rgba(120,160,255,0.18), transparent 60%)," +
-          "linear-gradient(180deg, #070A12, #05060B 55%, #04040A)",
+        color: "var(--text-main)",
+        background: "var(--bg-main)",
       }}
     >
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "28px 18px 60px" }}>
@@ -93,7 +90,7 @@ export default function Transparency() {
     <div style={cardStyle()}>
             <div style={rowLabel()}>Status</div>
             <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
-              <div><b>Network:</b> Northbridge Chain</div>
+              <div><b>Network:</b> Northbridge Testnet</div>
               <div><b>Governance:</b> Multisig-controlled (recommended)</div>
 
             
@@ -104,8 +101,8 @@ export default function Transparency() {
               <div><b>Audits:</b> Not published yet</div>
 
 <div style={{ marginTop: 18 }}>
-  <div style={{ border: "1px solid rgba(255,255,255,0.10)",
-                  background: "rgba(255,255,255,0.06)",
+  <div style={{ border: "1px solid var(--border-color)",
+                  background: "var(--surface-2)",
                   borderRadius: 14,
                   padding: 18,
                   boxShadow: "0 10px 30px rgba(0,0,0,0.25)",
@@ -332,9 +329,9 @@ function TimelockStatus() {
             gap: 8,
             padding: "10px 12px",
             borderRadius: 999,
-            border: "1px solid rgba(255,255,255,0.12)",
+            border: "1px solid var(--border-color)",
             background: "rgba(0,0,0,0.18)",
-            color: "rgba(255,255,255,0.92)",
+            color: "var(--text-main)",
             textDecoration: "none",
             whiteSpace: "nowrap"
           }}

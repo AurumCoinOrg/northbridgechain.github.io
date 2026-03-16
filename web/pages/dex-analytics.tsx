@@ -130,8 +130,8 @@ function panel(){
 return{
 padding:18,
 borderRadius:16,
-border:"1px solid rgba(255,255,255,0.12)",
-background:"rgba(255,255,255,0.03)"
+border:"1px solid var(--border-color)",
+background:"var(--surface-2)"
 }
 }
 
@@ -141,7 +141,7 @@ display:"grid",
 gridTemplateColumns:"2fr 1fr 1fr auto",
 gap:16,
 padding:"14px 0",
-borderBottom:"1px solid rgba(255,255,255,0.08)",
+borderBottom:"1px solid var(--border-color)",
 alignItems:"center"
 }
 }
@@ -153,7 +153,7 @@ padding:"8px 14px",
 borderRadius:10,
 marginRight:8,
 border:"1px solid rgba(255,255,255,0.2)",
-background:"rgba(255,255,255,0.05)",
+background:"var(--surface-3)",
 color:"white",
 textDecoration:"none"
 }

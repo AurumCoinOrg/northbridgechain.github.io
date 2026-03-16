@@ -5,7 +5,7 @@ import { ethers } from "ethers";
 const RPC_URL =
   (typeof window !== "undefined" ? window.location.origin : "https://northbridgechain.com") + "/api/rpc";
 
-const PAIR = "0xcd55F87AF066f654BA12384DEBf6CE477ee28518";
+const PAIR = "0xDeCd05D321f405929c5e704f62260f0D45EC0bb9";
 
 const PAIR_ABI = [
   "event Swap(address indexed sender,uint amount0In,uint amount1In,uint amount0Out,uint amount1Out,address indexed to)",
@@ -113,7 +113,7 @@ export default function DexActivityPage() {
       <main style={{ maxWidth: 1100, margin: "40px auto", padding: 20 }}>
         <h1 style={{ marginBottom: 8 }}>DEX Activity</h1>
         <div style={{ opacity: 0.72, marginBottom: 20 }}>
-          Recent swaps and liquidity events from the live NBCX / WNBCX pool
+          Recent swaps and liquidity events from the live WNBCX / USDC pool
         </div>
 
         {err ? (
