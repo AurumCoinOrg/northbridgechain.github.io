@@ -4,7 +4,7 @@ import { ethers } from "ethers";
 const RPC_URL = (typeof window !== "undefined" ? window.location.origin : "https://northbridgechain.com") + "/api/rpc";
 
 // contracts
-const NBCX = "0x09fbf5662DbF33B0ea3D56a3Fdc8cD1936c3c196";
+const NBCX = "0x6f6b16c998c74c661cae800ddd60430b42c01d6d";
 const STAKING = "0x688192F914b058bF7a5533e5Fb1da8f9e45ACBa2";
 const VAULT = "0x81A41Be104490887533D24758905cF9023c27BB8";
 
@@ -63,11 +63,8 @@ function nbSetAddrInQuery(addr: string) {
 function pageBg() {
   return {
     minHeight: "100vh",
-    color: "rgba(255,255,255,0.92)",
-    background:
-      "radial-gradient(1200px 600px at 20% 10%, rgba(255,215,0,0.18), transparent 60%)," +
-      "radial-gradient(900px 500px at 80% 20%, rgba(120,160,255,0.18), transparent 60%)," +
-      "linear-gradient(180deg, #070A12, #05060B 55%, #04040A)",
+    color: "var(--text-main)",
+    background: "var(--page-bg)",
   } as const;
 }
 
@@ -82,11 +79,12 @@ function container() {
 
 function card() {
   return {
-    border: "1px solid rgba(255,255,255,0.10)",
-    background: "rgba(255,255,255,0.06)",
+    border: "1px solid var(--border-color)",
+    background: "var(--surface-2)",
+    color: "var(--text-main)",
     borderRadius: 14,
     padding: 16,
-    boxShadow: "0 10px 30px rgba(0,0,0,0.25)",
+    boxShadow: "0 10px 30px rgba(0,0,0,0.18)",
     backdropFilter: "blur(10px)",
   } as const;
 }
@@ -98,9 +96,9 @@ function pill() {
     alignItems: "center",
     padding: "10px 12px",
     borderRadius: 999,
-    border: "1px solid rgba(255,255,255,0.12)",
-    background: "rgba(0,0,0,0.18)",
-    color: "rgba(255,255,255,0.92)",
+    border: "1px solid var(--border-color)",
+    background: "var(--surface-3)",
+    color: "var(--text-main)",
     textDecoration: "none",
   } as const;
 }
@@ -109,9 +107,9 @@ function btn(primary?: boolean) {
   return {
     padding: "12px 14px",
     borderRadius: 12,
-    border: "1px solid rgba(255,255,255,0.16)",
-    background: primary ? "rgba(255,215,0,0.18)" : "rgba(255,255,255,0.08)",
-    color: "rgba(255,255,255,0.92)",
+    border: "1px solid var(--border-color)",
+    background: primary ? "rgba(255,215,0,0.18)" : "var(--surface-3)",
+    color: "var(--text-main)",
     cursor: "pointer",
   } as const;
 }
@@ -121,7 +119,7 @@ function btnPrimaryStyle(disabled?: boolean) {
     ...btn(true),
     width: "100%",
     border: "1px solid rgba(255,215,0,0.22)",
-    background: disabled ? "rgba(255,255,255,0.10)" : "rgba(255,215,0,0.20)",
+    background: disabled ? "var(--surface-3)" : "rgba(255,215,0,0.20)",
     cursor: disabled ? "not-allowed" : "pointer",
   } as const;
 }
@@ -130,7 +128,7 @@ function btnGhostStyle(disabled?: boolean) {
   return {
     ...btn(false),
     border: "1px solid rgba(255,255,255,0.14)",
-    background: disabled ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.18)",
+    background: disabled ? "var(--surface-3)" : "var(--surface-3)",
     cursor: disabled ? "not-allowed" : "pointer",
   } as const;
 }
@@ -141,9 +139,9 @@ function inputBox() {
     marginBottom: 8,
     padding: 10,
     borderRadius: 12,
-    border: "1px solid rgba(255,255,255,0.14)",
-    background: "rgba(0,0,0,0.25)",
-    color: "rgba(255,255,255,0.92)",
+    border: "1px solid var(--border-color)",
+    background: "var(--surface-3)",
+    color: "var(--text-main)",
     outline: "none",
   } as const;
 }
@@ -393,15 +391,15 @@ export default function Staking() {
 <div style={{ marginBottom: 18, ...card() }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <div>
-              <div style={{ opacity: 0.85, fontSize: 12, letterSpacing: 1.2, textTransform: "uppercase" }}>Northbridge Chain • Testnet</div>
+              <div style={{ opacity: 0.95, fontSize: 12, letterSpacing: 1.2, textTransform: "uppercase" }}>Northbridge Chain • Testnet</div>
               <div style={{ fontSize: 30, fontWeight: 700, marginTop: 6 }}>NBCX Staking Dashboard</div>
-              <div style={{ opacity: 0.75, marginTop: 6 }}>Stake NBCX, claim rewards, and track your position.</div>
+              <div style={{ opacity: 0.98, marginTop: 6 }}>Stake NBCX, claim rewards, and track your position.</div>
             </div>
             <button style={btnGhostStyle(false)} onClick={addNorthbridgeNetwork}>Add Network</button>
           </div>
         </div>
       <h1 style={{ margin: "0 0 8px 0" }}>NBCX Dashboard</h1>
-      <div style={{ opacity: 0.8, fontSize: 14, marginBottom: 12 }}>
+      <div style={{ opacity: 0.9, fontSize: 14, marginBottom: 12 }}>
         <div><b>RPC:</b> {RPC_URL}</div>
         <div><b>NBCX:</b> {NBCX}</div>
         <div><b>Staking:</b> {STAKING}</div>
@@ -506,7 +504,7 @@ async function addNorthbridgeNetwork() {
     params: [{
       chainId: "0x2328", // 9000 in hex
       chainName: "Northbridge Chain",
-      rpcUrls: ["http://rpc.northbridgechain.com:8545"],
+      rpcUrls: ["https://rpc.northbridgechain.com"],
       nativeCurrency: {
         name: "NBC",
         symbol: "NBC",

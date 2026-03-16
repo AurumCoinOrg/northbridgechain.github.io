@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const RPC = "https://northbridgechain.com/api/rpc";
+const RPC = "https://rpc.northbridgechain.com";
 const STAKING = "0x688192F914b058bF7a5533e5Fb1da8f9e45ACBa2";
 const TOKEN = "0x6f6b16c998c74c661cae800ddd60430b42c01d6d";
 const MULTISIG = "0x1f8d52151cbEa7098aA0A628079DEEBC3F15ab17";

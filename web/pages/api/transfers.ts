@@ -1,4 +1,4 @@
-const RPC = process.env.RPC_URL || "https://northbridgechain.com/api/rpc";
+const RPC = process.env.RPC_URL || "https://rpc.northbridgechain.com";
 
 const NBCX = "0x6f6b16c998c74c661cae800ddd60430b42c01d6d";
 const TRANSFER_TOPIC =

@@ -1,4 +1,4 @@
-const RPC = process.env.RPC_URL || "https://northbridgechain.com/api/rpc";
+const RPC = process.env.RPC_URL || "https://rpc.northbridgechain.com";
 
 async function rpc(method, params = []) {
   const r = await fetch(RPC, {
