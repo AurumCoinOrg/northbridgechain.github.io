@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 const RPC = "https://northbridgechain.com/api/rpc";
 const STAKING = "0x688192F914b058bF7a5533e5Fb1da8f9e45ACBa2";
-const TOKEN = "0x09fbf5662DbF33B0ea3D56a3Fdc8cD1936c3c196";
+const TOKEN = "0x6f6b16c998c74c661cae800ddd60430b42c01d6d";
 const MULTISIG = "0x1f8d52151cbEa7098aA0A628079DEEBC3F15ab17";
 const TIMELOCK = "0x21e2962b917B7bA8B49540d0A0898981Bc88AE2D";
 const TIMELOCK_DELAY_SECONDS = 259200; // 72h

@@ -1,11 +1,20 @@
 import Head from "next/head";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
-function StatCard({ label, value }: { label: string; value: string }) {
+function StatCard({
+  label,
+  value,
+  isMobile
+}: {
+  label: string;
+  value: string;
+  isMobile: boolean;
+}) {
   return (
-    <div style={statCardStyle}>
+    <div style={statCardStyle(isMobile)}>
       <div style={statLabelStyle}>{label}</div>
-      <div style={statValueStyle}>{value}</div>
+      <div style={statValueStyle(isMobile)}>{value}</div>
     </div>
   );
 }
@@ -40,6 +49,17 @@ function Panel({
 }
 
 export default function Home() {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    function onResize() {
+      setIsMobile(window.innerWidth <= 900);
+    }
+    onResize();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
   return (
     <>
       <Head>
@@ -47,15 +67,15 @@ export default function Home() {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
 
-      <section style={heroSectionStyle}>
+      <section style={heroSectionStyle(isMobile)}>
         <div style={heroInnerStyle}>
-          <div style={eyebrowStyle}>Northbridge Chain • Testnet</div>
-          <h1 style={heroTitleStyle}>Northbridge Blockchain Explorer</h1>
-          <p style={heroSubtitleStyle}>
+          <div style={eyebrowStyle}>Northbridge Chain</div>
+          <h1 style={heroTitleStyle(isMobile)}>Northbridge Blockchain Explorer</h1>
+          <p style={heroSubtitleStyle(isMobile)}>
             Search blocks, transactions, addresses, tokens and DEX markets.
           </p>
 
-          <div style={searchRowStyle}>
+          <div style={searchRowStyle(isMobile)}>
             <div style={searchShellStyle}>
               <input
                 placeholder="Search by Address / Tx Hash / Block / Token"
@@ -65,16 +85,28 @@ export default function Home() {
             <button style={searchButtonStyle}>Search</button>
           </div>
 
-          <div style={statsGridStyle}>
-            <StatCard label="Network" value="Northbridge Testnet" />
-            <StatCard label="Price" value="$0.00" />
-            <StatCard label="Transactions" value="4" />
-            <StatCard label="Latest Block" value="1" />
+          <div style={ctaStripStyle(isMobile)}>
+            <Link href="/add-network" style={heroPrimaryCtaStyle}>
+              Add Northbridge to MetaMask
+            </Link>
+            <Link href="/project" style={heroSecondaryCtaStyle}>
+              View Project Packet
+            </Link>
+            <a href="https://discord.gg/Pnmy6rQU" target="_blank" rel="noreferrer" style={heroSecondaryCtaStyle}>
+              Join Discord
+            </a>
+          </div>
+
+          <div style={statsGridStyle(isMobile)}>
+            <StatCard label="Network" value="Northbridge Chain" isMobile={isMobile} />
+            <StatCard label="Price" value="$0.00" isMobile={isMobile} />
+            <StatCard label="Transactions" value="Live" isMobile={isMobile} />
+            <StatCard label="Latest Block" value="Loading..." isMobile={isMobile} />
           </div>
         </div>
       </section>
 
-      <section style={dashboardGridStyle}>
+      <section style={dashboardGridStyle(isMobile)}>
         <Panel
           title="Latest Blocks"
           subtitle="Recent block production and validator activity."
@@ -104,9 +136,9 @@ export default function Home() {
   );
 }
 
-const heroSectionStyle: React.CSSProperties = {
-  padding: "60px 0 34px"
-};
+const heroSectionStyle = (isMobile: boolean): React.CSSProperties => ({
+  padding: isMobile ? "26px 0 22px" : "60px 0 34px"
+});
 
 const heroInnerStyle: React.CSSProperties = {
   maxWidth: 1180
@@ -116,39 +148,40 @@ const eyebrowStyle: React.CSSProperties = {
   fontSize: 13,
   textTransform: "uppercase",
   letterSpacing: 2,
-  opacity: 0.62,
+  color: "var(--text-soft)",
   marginBottom: 18
 };
 
-const heroTitleStyle: React.CSSProperties = {
+const heroTitleStyle = (isMobile: boolean): React.CSSProperties => ({
   margin: 0,
-  fontSize: 56,
+  fontSize: isMobile ? 28 : 56,
   lineHeight: 1.02,
-  letterSpacing: -1.4,
+  letterSpacing: isMobile ? -0.8 : -1.4,
   fontWeight: 800,
-  maxWidth: 920
-};
+  maxWidth: 920,
+  color: "var(--text-main)"
+});
 
-const heroSubtitleStyle: React.CSSProperties = {
-  marginTop: 20,
-  marginBottom: 30,
-  fontSize: 17,
+const heroSubtitleStyle = (isMobile: boolean): React.CSSProperties => ({
+  marginTop: 16,
+  marginBottom: 22,
+  fontSize: isMobile ? 15 : 17,
   lineHeight: 1.6,
   maxWidth: 760,
-  color: "rgba(255,255,255,0.74)"
-};
+  color: "var(--text-muted)"
+});
 
-const searchRowStyle: React.CSSProperties = {
+const searchRowStyle = (isMobile: boolean): React.CSSProperties => ({
   display: "grid",
-  gridTemplateColumns: "1fr 140px",
+  gridTemplateColumns: isMobile ? "1fr" : "1fr 140px",
   gap: 14,
   maxWidth: 1040
-};
+});
 
 const searchShellStyle: React.CSSProperties = {
   borderRadius: 18,
-  border: "1px solid rgba(255,255,255,0.10)",
-  background: "rgba(255,255,255,0.035)",
+  border: "1px solid var(--border-color)",
+  background: "var(--surface-2)",
   boxShadow: "inset 0 1px 0 rgba(255,255,255,0.04)"
 };
 
@@ -158,7 +191,7 @@ const searchInputStyle: React.CSSProperties = {
   border: "none",
   outline: "none",
   background: "transparent",
-  color: "white",
+  color: "var(--text-main)",
   fontSize: 17
 };
 
@@ -170,49 +203,88 @@ const searchButtonStyle: React.CSSProperties = {
   fontWeight: 800,
   fontSize: 18,
   cursor: "pointer",
-  boxShadow: "0 14px 40px rgba(53,112,255,0.22)"
+  boxShadow: "0 14px 40px rgba(53,112,255,0.22)",
+  minHeight: 58
 };
 
-const statsGridStyle: React.CSSProperties = {
+const ctaStripStyle = (isMobile: boolean): React.CSSProperties => ({
+  display: "flex",
+  gap: 12,
+  flexWrap: "wrap",
+  marginTop: 20,
+  marginBottom: 4
+});
+
+const heroPrimaryCtaStyle: React.CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  padding: "12px 16px",
+  borderRadius: 14,
+  textDecoration: "none",
+  color: "white",
+  fontWeight: 800,
+  border: "1px solid rgba(122,162,255,0.45)",
+  background: "linear-gradient(90deg, rgba(86,91,255,0.9) 0%, rgba(87,166,255,0.9) 100%)"
+};
+
+const heroSecondaryCtaStyle: React.CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  padding: "12px 16px",
+  borderRadius: 14,
+  textDecoration: "none",
+  color: "var(--text-main)",
+  fontWeight: 800,
+  border: "1px solid var(--border-color)",
+  background: "var(--surface-2)"
+};
+
+const statsGridStyle = (isMobile: boolean): React.CSSProperties => ({
   display: "grid",
-  gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-  gap: 18,
-  marginTop: 28
-};
+  gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(4, minmax(0, 1fr))",
+  gap: 14,
+  marginTop: 22
+});
 
-const statCardStyle: React.CSSProperties = {
+const statCardStyle = (isMobile: boolean): React.CSSProperties => ({
   borderRadius: 18,
-  border: "1px solid rgba(255,255,255,0.08)",
-  background: "rgba(255,255,255,0.03)",
-  padding: "20px 24px",
-  minHeight: 112,
-  boxShadow: "0 12px 40px rgba(0,0,0,0.16)"
-};
+  border: "1px solid var(--border-color)",
+  background: "var(--surface-2)",
+  padding: isMobile ? "16px 14px" : "20px 24px",
+  minHeight: isMobile ? 96 : 112,
+  boxShadow: "0 12px 40px rgba(0,0,0,0.16)",
+  overflow: "hidden"
+});
 
 const statLabelStyle: React.CSSProperties = {
   fontSize: 13,
-  color: "rgba(255,255,255,0.60)",
+  color: "var(--text-soft)",
   marginBottom: 10
 };
 
-const statValueStyle: React.CSSProperties = {
-  fontSize: 24,
+const statValueStyle = (isMobile: boolean): React.CSSProperties => ({
+  fontSize: isMobile ? 16 : 24,
   lineHeight: 1.15,
   fontWeight: 800,
-  letterSpacing: -0.4
-};
+  letterSpacing: -0.4,
+  color: "var(--text-main)",
+  overflowWrap: "anywhere",
+  wordBreak: "break-word"
+});
 
-const dashboardGridStyle: React.CSSProperties = {
+const dashboardGridStyle = (isMobile: boolean): React.CSSProperties => ({
   display: "grid",
-  gridTemplateColumns: "1fr 1fr",
-  gap: 22,
+  gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
+  gap: 18,
   paddingBottom: 28
-};
+});
 
 const panelStyle: React.CSSProperties = {
   borderRadius: 22,
-  border: "1px solid rgba(255,255,255,0.08)",
-  background: "rgba(255,255,255,0.028)",
+  border: "1px solid var(--border-color)",
+  background: "var(--surface-2)",
   padding: 26,
   minHeight: 260,
   boxShadow: "0 18px 60px rgba(0,0,0,0.18)"
@@ -230,7 +302,8 @@ const panelTitleStyle: React.CSSProperties = {
   margin: 0,
   fontSize: 22,
   fontWeight: 800,
-  letterSpacing: -0.4
+  letterSpacing: -0.4,
+  color: "var(--text-main)"
 };
 
 const panelButtonStyle: React.CSSProperties = {
@@ -239,9 +312,9 @@ const panelButtonStyle: React.CSSProperties = {
   justifyContent: "center",
   padding: "10px 14px",
   borderRadius: 12,
-  border: "1px solid rgba(255,255,255,0.10)",
-  background: "rgba(255,255,255,0.04)",
-  color: "white",
+  border: "1px solid var(--border-color)",
+  background: "var(--surface-3)",
+  color: "var(--text-main)",
   textDecoration: "none",
   fontSize: 14,
   fontWeight: 700
@@ -249,7 +322,7 @@ const panelButtonStyle: React.CSSProperties = {
 
 const panelTextStyle: React.CSSProperties = {
   marginTop: 0,
-  color: "rgba(255,255,255,0.68)",
+  color: "var(--text-muted)",
   fontSize: 15,
   lineHeight: 1.6
 };
@@ -263,6 +336,6 @@ const placeholderStyle: React.CSSProperties = {
 const placeholderLineStyle: React.CSSProperties = {
   height: 46,
   borderRadius: 14,
-  background: "rgba(255,255,255,0.04)",
-  border: "1px solid rgba(255,255,255,0.06)"
+  background: "var(--surface-3)",
+  border: "1px solid var(--border-soft)"
 };

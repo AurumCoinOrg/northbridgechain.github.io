@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { NBCX, STAKING, LOCK } from "../../lib/config";
 
-const RPC_URL = "https://northbridgechain.com/api/rpc";
+const RPC_URL = "https://rpc.northbridgechain.com";
 const CHAIN_ID = 9000;
 
 // Governance constants (mainnet)

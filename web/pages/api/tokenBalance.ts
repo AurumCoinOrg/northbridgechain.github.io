@@ -1,6 +1,6 @@
 const RPC = process.env.RPC_URL || "https://northbridgechain.com/api/rpc";
 
-const NBCX = "0x09fbf5662DbF33B0ea3D56a3Fdc8cD1936c3c196";
+const NBCX = "0x6f6b16c998c74c661cae800ddd60430b42c01d6d";
 
 async function rpc(method, params = []) {
   const r = await fetch(RPC,{

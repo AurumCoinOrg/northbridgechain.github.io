@@ -1,11 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ethers } from "ethers";
 
-const RPC_URL =
-  (typeof window !== "undefined" ? window.location.origin : "") + "/api/rpc";
+const RPC_URL = "https://rpc.northbridgechain.com";
 
 // Contracts (prod)
-const NBCX = "0x09fbf5662DbF33B0ea3D56a3Fdc8cD1936c3c196";
+const NBCX = "0x6f6b16c998c74c661cae800ddd60430b42c01d6d";
 const STAKING = "0x688192F914b058bF7a5533e5Fb1da8f9e45ACBa2";
 
 const NBCX_ABI = [
@@ -44,11 +43,12 @@ function nbSetAddrInQuery(addr: string) {
 
 function cardStyle(): React.CSSProperties {
   return {
-    border: "1px solid rgba(255,255,255,0.10)",
-    background: "rgba(255,255,255,0.06)",
+    border: "1px solid var(--border-color)",
+    background: "var(--surface-2)",
+    color: "var(--text-main)",
     borderRadius: 14,
     padding: 16,
-    boxShadow: "0 10px 30px rgba(0,0,0,0.25)",
+    boxShadow: "0 10px 30px rgba(0,0,0,0.18)",
     backdropFilter: "blur(10px)",
   };
 }
@@ -60,9 +60,9 @@ function pillStyle(): React.CSSProperties {
     alignItems: "center",
     padding: "10px 12px",
     borderRadius: 999,
-    border: "1px solid rgba(255,255,255,0.12)",
-    background: "rgba(0,0,0,0.18)",
-    color: "rgba(255,255,255,0.92)",
+    border: "1px solid var(--border-color)",
+    background: "var(--surface-3)",
+    color: "var(--text-main)",
     textDecoration: "none",
   };
 }
@@ -72,7 +72,7 @@ export default function WalletPage() {
     // NB_PROVIDER
   const provider = useMemo(() => new ethers.JsonRpcProvider(RPC_URL), []);
 // NB_FAUCET_ELIGIBILITY_V2
-  const NB_NBCX_TOKEN = "0x09fbf5662DbF33B0ea3D56a3Fdc8cD1936c3c196";
+  const NB_NBCX_TOKEN = "0x6f6b16c998c74c661cae800ddd60430b42c01d6d";
   const [nbFaucetAlreadyFunded, setNbFaucetAlreadyFunded] = useState(false);
 
   async function nbRefreshFaucetEligibility() {
@@ -144,7 +144,7 @@ async function nbAddNBCXToken() {
       params: {
         type: "ERC20",
         options: {
-          address: "0x09fbf5662DbF33B0ea3D56a3Fdc8cD1936c3c196",
+          address: "0x6f6b16c998c74c661cae800ddd60430b42c01d6d",
           symbol: "NBCX",
           decimals: 18
         }
@@ -262,14 +262,21 @@ const token = useMemo(() => new ethers.Contract(NBCX, NBCX_ABI, provider), [prov
     setBusy(true);
     try {
       const checksum = ethers.getAddress(a);
-      const [b, st, er] = await Promise.all([
-        token.balanceOf(checksum),
+
+      const r = await fetch(`/api/tokenBalance?address=${checksum}`);
+      const j = await r.json();
+
+      const balance = j?.balance || "0";
+
+      const [st, er] = await Promise.all([
         staking.staked(checksum),
         staking.earned(checksum),
       ]);
-      setBal(BigInt(b));
+
+      setBal(BigInt(ethers.parseUnits(balance, decimals)));
       setStaked(BigInt(st));
       setEarned(BigInt(er));
+
     } catch (e: any) {
       setErr(e?.shortMessage || e?.message || String(e));
       setBal(0n);
@@ -306,24 +313,21 @@ const token = useMemo(() => new ethers.Contract(NBCX, NBCX_ABI, provider), [prov
     <div
       style={{
         minHeight: "100vh",
-        color: "rgba(255,255,255,0.92)",
-        background:
-          "radial-gradient(1200px 600px at 20% 10%, rgba(255,215,0,0.18), transparent 60%)," +
-          "radial-gradient(900px 500px at 80% 20%, rgba(120,160,255,0.18), transparent 60%)," +
-          "linear-gradient(180deg, #070A12, #05060B 55%, #04040A)",
+        color: "var(--text-main)",
+        background: "var(--page-bg)",
       }}
     >
       {/* NB_FAUCET_CARD */}
       <div style={{
-        border: "1px solid rgba(255,255,255,0.12)",
-        background: "rgba(255,255,255,0.06)",
+        border: "1px solid var(--border-color)",
+        background: "var(--surface-2)",
         borderRadius: 16,
         padding: 14,
         marginBottom: 14
       }}>
-        <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 6 }}>Get Test NBCX</div>
-        <div style={{ opacity: 0.8, fontSize: 13, lineHeight: 1.35, marginBottom: 10 }}>
-          Step 1: Make sure you&apos;re on the Northbridge testnet in MetaMask.<br />
+        <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 6 }}>Testnet Faucet</div>
+        <div style={{ opacity: 0.9, fontSize: 13, lineHeight: 1.35, marginBottom: 10 }}>
+          Step 1: This faucet is for Northbridge testnet wallets only.<br />
           Step 2: Tap the button below.<br />
           Step 3: Wait a few seconds — you&apos;ll receive <b>1,000 test NBCX</b> (rate-limited).
         </div>
@@ -334,9 +338,9 @@ const token = useMemo(() => new ethers.Contract(NBCX, NBCX_ABI, provider), [prov
             width: "100%",
             borderRadius: 14,
             padding: "12px 14px",
-            border: "1px solid rgba(255,255,255,0.14)",
-            background: faucetBusy ? "rgba(255,255,255,0.10)" : "rgba(255,215,0,0.18)",
-            color: "rgba(255,255,255,0.92)",
+            border: "1px solid var(--border-color)",
+            background: faucetBusy ? "var(--surface-3)" : "rgba(255,215,0,0.18)",
+            color: "var(--text-main)",
             fontWeight: 800,
             cursor: faucetBusy ? "not-allowed" : "pointer"
           }}
@@ -344,7 +348,7 @@ const token = useMemo(() => new ethers.Contract(NBCX, NBCX_ABI, provider), [prov
           {nbFaucetAlreadyFunded ? "Already funded" : (faucetBusy ? "Sending…" : "Get 1,000 Test NBCX")}
         </button>
         {faucetMsg && (
-          <div style={{ marginTop: 10, fontSize: 12, opacity: 0.85, overflowWrap: "anywhere" }}>
+          <div style={{ marginTop: 10, fontSize: 12, opacity: 0.95, overflowWrap: "anywhere" }}>
             {faucetMsg}
           </div>
         )}
@@ -363,7 +367,7 @@ const token = useMemo(() => new ethers.Contract(NBCX, NBCX_ABI, provider), [prov
         </div>
 
         <div style={{ marginTop: 22 }}>
-          <div style={{ opacity: 0.85, fontSize: 12, letterSpacing: 1.2, textTransform: "uppercase" }}>
+          <div style={{ opacity: 0.95, fontSize: 12, letterSpacing: 1.2, textTransform: "uppercase" }}>
             Northbridge Chain • Wallet (Read-Only)
           </div>
 
@@ -371,7 +375,7 @@ const token = useMemo(() => new ethers.Contract(NBCX, NBCX_ABI, provider), [prov
             Check any address
           </h1>
 
-          <div style={{ opacity: 0.82, maxWidth: 820 }}>
+          <div style={{ opacity: 0.92, maxWidth: 820 }}>
             Paste an address to view <b>NBCX balance</b>, <b>staked</b>, and <b>earned</b> rewards. No connection required.
           </div>
         </div>
@@ -387,9 +391,9 @@ const token = useMemo(() => new ethers.Contract(NBCX, NBCX_ABI, provider), [prov
                 flex: "1 1 520px",
                 padding: "12px 12px",
                 borderRadius: 12,
-                border: "1px solid rgba(255,255,255,0.14)",
-                background: "rgba(0,0,0,0.25)",
-                color: "rgba(255,255,255,0.92)",
+                border: "1px solid var(--border-color)",
+                background: "var(--surface-3)",
+                color: "var(--text-main)",
                 outline: "none",
               }}
             />
@@ -399,9 +403,9 @@ const token = useMemo(() => new ethers.Contract(NBCX, NBCX_ABI, provider), [prov
               style={{
                 padding: "12px 14px",
                 borderRadius: 12,
-                border: "1px solid rgba(255,255,255,0.16)",
-                background: busy ? "rgba(255,255,255,0.10)" : "rgba(255,215,0,0.18)",
-                color: "rgba(255,255,255,0.92)",
+                border: "1px solid var(--border-color)",
+                background: busy ? "var(--surface-3)" : "rgba(255,215,0,0.18)",
+                color: "var(--text-main)",
                 cursor: busy ? "not-allowed" : "pointer",
               }}
             >
@@ -418,33 +422,33 @@ const token = useMemo(() => new ethers.Contract(NBCX, NBCX_ABI, provider), [prov
               Auto-refresh (10s)
             </label>
 
-            <a href={addr ? (`/staking?addr=`) : "/staking"} style={{ textDecoration: "none", color: "rgba(255,255,255,0.92)" }}>Open Staking →</a>
-            <a href={addr ? (`/explorer?addr=`) : "/explorer"} style={{ textDecoration: "none", color: "rgba(255,255,255,0.92)" }}>Open Explorer →</a>
+            <a href={addr ? (`/staking?addr=`) : "/staking"} style={{ textDecoration: "none", color: "var(--text-main)" }}>Open Staking →</a>
+            <a href={addr ? (`/explorer?addr=`) : "/explorer"} style={{ textDecoration: "none", color: "var(--text-main)" }}>Open Explorer →</a>
           </div>
 
         </div>
 
           <div style={{ marginTop: 12, display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
             <div style={cardStyle()}>
-              <div style={{ opacity: 0.7, fontSize: 12 }}>RPC</div>
+              <div style={{ opacity: 0.85, fontSize: 12 }}>RPC</div>
               <div style={{ marginTop: 6, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 12 }}>
                 {RPC_URL}
               </div>
             </div>
 
             <div style={cardStyle()}>
-              <div style={{ opacity: 0.7, fontSize: 12 }}>Token</div>
+              <div style={{ opacity: 0.85, fontSize: 12 }}>Token</div>
               <div style={{ marginTop: 6, fontSize: 16 }}>
-                {tokenName} <span style={{ opacity: 0.8 }}>({tokenSymbol})</span>
+                {tokenName} <span style={{ opacity: 0.9 }}>({tokenSymbol})</span>
               </div>
-              <div style={{ marginTop: 6, opacity: 0.75, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 12 }}>
+              <div style={{ marginTop: 6, opacity: 0.855, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 12 }}>
                 NBCX: {short(NBCX)}
               </div>
             </div>
 
             <div style={cardStyle()}>
-              <div style={{ opacity: 0.7, fontSize: 12 }}>Staking</div>
-              <div style={{ marginTop: 6, opacity: 0.75, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 12 }}>
+              <div style={{ opacity: 0.85, fontSize: 12 }}>Staking</div>
+              <div style={{ marginTop: 6, opacity: 0.855, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 12 }}>
                 {short(STAKING)}
               </div>
             </div>
@@ -459,29 +463,29 @@ const token = useMemo(() => new ethers.Contract(NBCX, NBCX_ABI, provider), [prov
 
         <div style={{ marginTop: 14, display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
           <div style={cardStyle()}>
-            <div style={{ opacity: 0.7, fontSize: 12 }}>Address</div>
+            <div style={{ opacity: 0.85, fontSize: 12 }}>Address</div>
             <div style={{ marginTop: 6, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 12 }}>
               {addr ? addr : "—"}
             </div>
           </div>
 
           <div style={cardStyle()}>
-            <div style={{ opacity: 0.7, fontSize: 12 }}>NBCX Balance</div>
+            <div style={{ opacity: 0.85, fontSize: 12 }}>NBCX Balance</div>
             <div style={{ marginTop: 8, fontSize: 26 }}>{fmt(bal)}</div>
           </div>
 
           <div style={cardStyle()}>
-            <div style={{ opacity: 0.7, fontSize: 12 }}>Staked</div>
+            <div style={{ opacity: 0.85, fontSize: 12 }}>Staked</div>
             <div style={{ marginTop: 8, fontSize: 26 }}>{fmt(staked)}</div>
           </div>
 
           <div style={cardStyle()}>
-            <div style={{ opacity: 0.7, fontSize: 12 }}>Earned</div>
+            <div style={{ opacity: 0.85, fontSize: 12 }}>Earned</div>
             <div style={{ marginTop: 8, fontSize: 26 }}>{fmt(earned)}</div>
           </div>
         </div>
 
-        <div style={{ marginTop: 18, opacity: 0.7, fontSize: 12 }}>
+        <div style={{ marginTop: 18, opacity: 0.85, fontSize: 12 }}>
           Read-only view. Transactions (stake/claim) happen on the Staking Dashboard.
         </div>
       </div>
