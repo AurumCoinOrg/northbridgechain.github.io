@@ -93,7 +93,7 @@ export default function Transparency() {
     <div style={cardStyle()}>
             <div style={rowLabel()}>Status</div>
             <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
-              <div><b>Network:</b> Northbridge Testnet</div>
+              <div><b>Network:</b> Northbridge Chain</div>
               <div><b>Governance:</b> Multisig-controlled (recommended)</div>
 
             

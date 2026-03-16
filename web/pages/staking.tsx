@@ -391,7 +391,7 @@ export default function Staking() {
 <div style={{ marginBottom: 18, ...card() }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <div>
-              <div style={{ opacity: 0.95, fontSize: 12, letterSpacing: 1.2, textTransform: "uppercase" }}>Northbridge Chain • Testnet</div>
+              <div style={{ opacity: 0.95, fontSize: 12, letterSpacing: 1.2, textTransform: "uppercase" }}>Northbridge Chain</div>
               <div style={{ fontSize: 30, fontWeight: 700, marginTop: 6 }}>NBCX Staking Dashboard</div>
               <div style={{ opacity: 0.98, marginTop: 6 }}>Stake NBCX, claim rewards, and track your position.</div>
             </div>

@@ -325,9 +325,9 @@ const token = useMemo(() => new ethers.Contract(NBCX, NBCX_ABI, provider), [prov
         padding: 14,
         marginBottom: 14
       }}>
-        <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 6 }}>Testnet Faucet</div>
+        <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 6 }}>Faucet</div>
         <div style={{ opacity: 0.9, fontSize: 13, lineHeight: 1.35, marginBottom: 10 }}>
-          Step 1: This faucet is for Northbridge testnet wallets only.<br />
+          Step 1: This faucet is for Northbridge wallets only.<br />
           Step 2: Tap the button below.<br />
           Step 3: Wait a few seconds — you&apos;ll receive <b>1,000 test NBCX</b> (rate-limited).
         </div>

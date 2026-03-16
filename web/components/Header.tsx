@@ -51,7 +51,7 @@ export default function Header() {
       <div style={utilityBarStyle}>
         <div style={utilityInnerStyle}>
           <div style={utilityLeftStyle}>
-            <span style={utilityBadgeStyle}>Northbridge Testnet</span>
+            <span style={utilityBadgeStyle}>Northbridge Chain</span>
             <span style={utilityMutedStyle}>Gas: 0.01 NBCX</span>
           </div>
           <div style={utilityRightStyle}>
